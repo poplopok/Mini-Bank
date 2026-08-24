@@ -1,14 +1,25 @@
 package com.example.minibank.user;
 
-public class UserService {
-    private final UserRepository userRepository = new UserRepository();
-    private long id = 0;
+import java.sql.SQLException;
 
-    public User createUser(String name, String email) {
-        User user = new User(name, email);
-        user.setId(id);
-        id++;
-        userRepository.saveUser(user);
-        return user;
-    }
+public class UserService {
+  private final UserRepository userRepository;
+
+  public UserService(UserRepository userRepository) {
+    this.userRepository = userRepository;
+  }
+
+  public User getUserById(Long id) throws SQLException {
+
+    User user = userRepository.getUserById(id);
+
+    return user;
+  }
+
+  public User createUser(String name, String email) throws SQLException {
+    User user = userRepository.createUser(name, email);
+
+    return user;
+  }
+
 }
