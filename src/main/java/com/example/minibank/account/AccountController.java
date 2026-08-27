@@ -1,7 +1,6 @@
 package com.example.minibank.account;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 
 import com.sun.net.httpserver.HttpExchange;
@@ -43,7 +42,7 @@ public class AccountController implements HttpHandler {
                     System.out.println("Ошибка получения аккаунта: " + error);
                 }
             }
-            // GET /accounts/{accountId}/balance - get account
+            // GET /accounts/{accountId}/balance - get balance
             if (path.length == 4 && path[3].equals("balance")) {
                 try {
                     System.out.println(accountService.getBalance(Long.parseLong(path[2])));
