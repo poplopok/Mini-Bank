@@ -3,6 +3,9 @@ package com.example.minibank;
 import java.io.IOException;
 import java.sql.SQLException;
 
+import com.example.minibank.account.AccountController;
+import com.example.minibank.account.AccountRepository;
+import com.example.minibank.account.AccountService;
 import com.example.minibank.database.DatabaseConnection;
 import com.example.minibank.http.Server;
 import com.example.minibank.user.UserController;
@@ -16,7 +19,11 @@ public class MinibankApplication {
 		UserRepository userRepository = new UserRepository(dbConnection.getConnection());
 		UserService userService = new UserService(userRepository);
 		UserController userController = new UserController(userService);
-		Server httpServer = new Server(userController);
+		AccountRepository accountRepository = new AccountRepository(dbConnection.getConnection());
+		AccountService accountService = new AccountService(accountRepository);
+		AccountController accountController = new AccountController(accountService);
+
+		Server httpServer = new Server(userController, accountController);
 		httpServer.start();
 
 	}

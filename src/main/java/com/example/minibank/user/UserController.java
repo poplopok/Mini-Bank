@@ -18,19 +18,22 @@ public class UserController implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
+        // GET /users/{userId}
         if (exchange.getRequestMethod().equals("GET")) {
-
             String path = exchange.getRequestURI().getPath();
             String[] str = path.split("/");
-            if (str.length > 2) {
+
+            if (str.length == 3) {
                 try {
                     userService.getUserById(Long.parseLong(str[2]));
                 } catch (SQLException error) {
                     System.out.println("Не найдено пользователя " + error);
                 }
             }
-        }
 
+        }
+        // POST /users
+        // Body: { "name": "", "email": "" }
         if (exchange.getRequestMethod().equals("POST")) {
             ObjectMapper objectMapper = new ObjectMapper();
             User user = objectMapper.readValue(exchange.getRequestBody(), User.class);
