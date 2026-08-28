@@ -19,6 +19,7 @@ public class AccountController implements HttpHandler {
     public void handle(HttpExchange exchange) throws IOException {
 
         // POST /accounts
+
         // body {user_id, currency}
         if (exchange.getRequestMethod().equals("POST")) {
 
@@ -34,6 +35,7 @@ public class AccountController implements HttpHandler {
         if (exchange.getRequestMethod().equals("GET")) {
             String[] path = exchange.getRequestURI().getPath().split("/");
             String query = exchange.getRequestURI().getQuery();
+
             // GET /accounts/{accountId} - get account
             if (path.length == 3 && query == null) {
                 try {
@@ -42,6 +44,7 @@ public class AccountController implements HttpHandler {
                     System.out.println("Ошибка получения аккаунта: " + error);
                 }
             }
+
             // GET /accounts/{accountId}/balance - get balance
             if (path.length == 4 && path[3].equals("balance")) {
                 try {
