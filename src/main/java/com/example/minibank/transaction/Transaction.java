@@ -3,11 +3,13 @@ package com.example.minibank.transaction;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.example.minibank.account.Currency;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Transaction {
 
-    public Transaction(Long fromAccountId, Long toAccountId, String currency, BigDecimal amount, TransactionType type) {
+    public Transaction(Long fromAccountId, Long toAccountId, Currency currency, BigDecimal amount,
+            TransactionType type) {
         this.fromAccountId = fromAccountId;
         this.toAccountId = toAccountId;
         this.currency = currency;
@@ -24,7 +26,7 @@ public class Transaction {
     @JsonProperty("to_account_id")
     private Long toAccountId;
 
-    private String currency;
+    private Currency currency;
 
     private BigDecimal amount;
 
@@ -57,11 +59,11 @@ public class Transaction {
         this.toAccountId = toAccountId;
     }
 
-    public String getCurrency() {
+    public Currency getCurrency() {
         return currency;
     }
 
-    public void setCurrency(String currency) {
+    public void setCurrency(Currency currency) {
         this.currency = currency;
     }
 

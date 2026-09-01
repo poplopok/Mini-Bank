@@ -1,7 +1,7 @@
 package com.example.minibank.user;
 
 import java.io.IOException;
-
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,30 +18,71 @@ public class UserController implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
+
         // GET /users/{userId}
         if (exchange.getRequestMethod().equals("GET")) {
+
             String path = exchange.getRequestURI().getPath();
             String[] str = path.split("/");
 
             if (str.length == 3) {
                 try {
-                    userService.getUserById(Long.parseLong(str[2]));
+                    User user = userService.getUserById(
+                            Long.parseLong(str[2]));
+
+                    ObjectMapper objectMapper = new ObjectMapper();
+
+                    String response = objectMapper.writeValueAsString(user);
+
+                    exchange.getResponseHeaders().set(
+                            "Content-Type",
+                            "application/json");
+
+                    byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
+
+                    exchange.sendResponseHeaders(200, bytes.length);
+
+                    exchange.getResponseBody().write(bytes);
+                    exchange.getResponseBody().close();
+
                 } catch (SQLException error) {
-                    System.out.println("Не найдено пользователя " + error);
+                    System.out.println(
+                            "Не найдено пользователя " + error);
                 }
             }
-
         }
+
         // POST /users
         // Body: { "name": "", "email": "" }
         if (exchange.getRequestMethod().equals("POST")) {
+
             ObjectMapper objectMapper = new ObjectMapper();
-            User user = objectMapper.readValue(exchange.getRequestBody(), User.class);
+
+            User user = objectMapper.readValue(
+                    exchange.getRequestBody(),
+                    User.class);
 
             try {
-                userService.createUser(user.getName(), user.getEmail());
+                User createdUser = userService.createUser(
+                        user.getName(),
+                        user.getEmail());
+
+                String response = objectMapper.writeValueAsString(createdUser);
+
+                exchange.getResponseHeaders().set(
+                        "Content-Type",
+                        "application/json");
+
+                byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
+
+                exchange.sendResponseHeaders(200, bytes.length);
+
+                exchange.getResponseBody().write(bytes);
+                exchange.getResponseBody().close();
+
             } catch (SQLException error) {
-                System.out.println("Ошибка создания: " + error);
+                System.out.println(
+                        "Ошибка создания: " + error);
             }
         }
     }
