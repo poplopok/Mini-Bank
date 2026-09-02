@@ -6,6 +6,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AccountRepository {
     private Connection connection;
@@ -44,6 +46,19 @@ public class AccountRepository {
         ResultSet rs = ps.executeQuery();
         rs.next();
         return mapAccount(rs);
+    }
+
+    public List<Account> getAccountsByUserId(Long userId) throws SQLException {
+        PreparedStatement ps = connection.prepareStatement("SELECT * FROM accounts where user_id=?");
+        ps.setLong(1, userId);
+        ResultSet rs = ps.executeQuery();
+        ArrayList<Account> arrayList = new ArrayList<>();
+
+        while (rs.next()) {
+            arrayList.add(mapAccount(rs));
+        }
+
+        return arrayList;
     }
 
     public Account createAccount(Long userId, String currency) throws SQLException {

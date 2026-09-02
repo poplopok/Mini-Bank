@@ -20,8 +20,11 @@ public class TransactionRepository {
     }
 
     public List<Transaction> getAllTranstactionOfAccountId(Long accountId) throws SQLException {
-        PreparedStatement ps = connection.prepareStatement("SELECT * FROM transactions where account_id = ?");
+        PreparedStatement ps = connection.prepareStatement(
+                "SELECT * FROM transactions " +
+                        "WHERE from_account_id = ? OR to_account_id = ?");
         ps.setLong(1, accountId);
+        ps.setLong(2, accountId);
         ResultSet rs = ps.executeQuery();
 
         ArrayList<Transaction> transactions = new ArrayList<>();
@@ -77,7 +80,10 @@ public class TransactionRepository {
             BigDecimal balanceFrom = getBalance(fromAccountId);
 
             if ((balanceFrom.compareTo(amount)) < 0) {
+                System.out.println(balanceFrom);
+                System.out.println(amount);
                 throw new SQLException("На балансе недостаточно средств ");
+
             }
             Currency accountFromCurrency = getCurrency(fromAccountId);
             Currency accountToCurrency = getCurrency(toAccountId);
@@ -116,6 +122,12 @@ public class TransactionRepository {
             connection.setAutoCommit(true);
         }
     }
+
+    // public Transaction transferByPhone(Long fromAccountId, String phone,
+    // BigDecimal amount) throws SQLException {
+    // connection.prepareStatement("SELECT * FROM ");
+    // return transfer(fromAccountId, null, amount);
+    // }
 
     public Transaction createTransaction(Long fromAccountId, Long toAccountId, Currency currency, BigDecimal amount,
             TransactionType type) throws SQLException {

@@ -53,7 +53,7 @@ public class UserController implements HttpHandler {
         }
 
         // POST /users
-        // Body: { "name": "", "email": "" }
+        // Body: { "name": "", "email": "" , phone: ""}
         if (exchange.getRequestMethod().equals("POST")) {
 
             ObjectMapper objectMapper = new ObjectMapper();
@@ -65,7 +65,8 @@ public class UserController implements HttpHandler {
             try {
                 User createdUser = userService.createUser(
                         user.getName(),
-                        user.getEmail());
+                        user.getEmail(),
+                        user.getPhone());
 
                 String response = objectMapper.writeValueAsString(createdUser);
 

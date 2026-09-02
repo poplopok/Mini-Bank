@@ -16,8 +16,8 @@ public class UserService {
     return user;
   }
 
-  public User createUser(String name, String email) throws SQLException {
-    User user = userRepository.createUser(name, email);
+  public User createUser(String name, String email, String phone) throws SQLException {
+    User user = userRepository.createUser(name, email, phone);
 
     return user;
   }

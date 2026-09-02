@@ -19,24 +19,26 @@ public class UserRepository {
         rs.next();
         String name = rs.getString("name");
         String email = rs.getString("email");
-        User user = new User(name, email);
+        String phone = rs.getString("phone");
+        User user = new User(name, email, phone);
         user.setId(id);
 
         return user;
     }
 
-    public User createUser(String name, String email) throws SQLException {
+    public User createUser(String name, String email, String phone) throws SQLException {
         PreparedStatement ps = connection
-                .prepareStatement("INSERT INTO users (name, email) VALUES (?,?) RETURNING id, name, email;");
+                .prepareStatement("INSERT INTO users (name, email, phone) VALUES (?,?,?) RETURNING *;");
 
         ps.setString(1, name);
         ps.setString(2, email);
+        ps.setString(3, phone);
 
         ResultSet rs = ps.executeQuery();
         rs.next();
         Long id = rs.getLong("id");
 
-        User newUser = new User(name, email);
+        User newUser = new User(name, email, phone);
         newUser.setId(id);
 
         return newUser;

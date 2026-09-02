@@ -2,6 +2,7 @@ package com.example.minibank.account;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.List;
 
 public class AccountService {
     private AccountRepository accountRepository;
@@ -22,5 +23,9 @@ public class AccountService {
 
     public Account getAccount(Long id) throws SQLException {
         return accountRepository.getAccount(id);
+    }
+
+    public List<Account> getAccountsByUserId(Long userId) throws SQLException {
+        return accountRepository.getAccountsByUserId(userId);
     }
 }

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.util.List;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -12,9 +13,11 @@ import tools.jackson.databind.ObjectMapper;
 
 public class AccountController implements HttpHandler {
     private AccountService accountService;
+    ObjectMapper om;
 
     public AccountController(AccountService accountService) {
         this.accountService = accountService;
+        om = new ObjectMapper();
     }
 
     @Override
@@ -23,8 +26,6 @@ public class AccountController implements HttpHandler {
         // POST /accounts
         // body {user_id, currency}
         if (exchange.getRequestMethod().equals("POST")) {
-
-            ObjectMapper om = new ObjectMapper();
 
             CreateAccountRequest accountRequest = om.readValue(
                     exchange.getRequestBody(),
@@ -60,6 +61,26 @@ public class AccountController implements HttpHandler {
             String[] path = exchange.getRequestURI().getPath().split("/");
             String query = exchange.getRequestURI().getQuery();
 
+            // GET /accounts/by-user/{id} - get all accounts from user id
+            if (path.length == 4 && path[2].equals("by-user")) {
+                try {
+                    List<Account> accounts = accountService.getAccountsByUserId(Long.parseLong(path[3]));
+                    byte[] response = om.writeValueAsBytes(accounts);
+                    exchange.getResponseHeaders().set(
+                            "Content-Type",
+                            "application/json");
+
+                    exchange.sendResponseHeaders(200, response.length);
+                    exchange.getResponseBody().write(response);
+                    exchange.getResponseBody().close();
+
+                } catch (NumberFormatException exception) {
+                    System.out.println("Некорртекные входные данные " + exception);
+                } catch (SQLException exception) {
+                    System.out.println("обработка ошибки БД " + exception);
+
+                }
+            }
             // GET /accounts/{accountId} - get account
             if (path.length == 3 && query == null) {
 
